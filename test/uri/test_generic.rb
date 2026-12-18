@@ -167,4 +167,43 @@ class URI::TestGenericTest < Test::Unit::TestCase
       assert_equal("https://ruby-lang.org/foo?a=1#b", r.value)
     RUBY
   end
+
+  def test_parse_relative_reference_without_base
+    {
+      "/abc" => { path: "/abc" },
+      "abc" => { path: "abc" },
+      "?q=1" => { path: "", query: "q=1" },
+      "#frag" => { path: "", fragment: "frag" },
+      "//host/path" => { host: "host", path: "/path" },
+      "../a/b?x#y" => { path: "../a/b", query: "x", fragment: "y" }
+    }.each do |input, expected|
+      uri = URI.parse(input)
+      assert_instance_of URI::Generic, uri, input
+      assert_equal URI::RFC3986_PARSER.parse(input), uri, input
+      assert_equal input, uri.to_s
+      assert_nil uri.scheme, input
+      assert_equal expected[:host], uri.host, input
+      assert_equal expected[:path], uri.path, input
+      assert_equal expected[:query], uri.query, input
+      assert_equal expected[:fragment], uri.fragment, input
+      assert_equal URI::RFC3986_PARSER.split(input), URI.split(input), input
+    end
+  end
+
+  def test_parse_relative_reference_error_matches_stdlib
+    assert_raise(URI::InvalidURIError) { URI.parse("1:foo") }
+    assert_raise(URI::WhatwgParser::ParseError) { URI.parse(nil) }
+  end
+
+  def test_parse_with_scheme_or_base_follows_the_url_standard
+    assert_instance_of URI::HTTP, URI.parse("http://example.com/a/../b")
+    assert_equal "http://example.com/b", URI.parse("http://example.com/a/../b").to_s
+    assert_equal "http://a/%C3%A4", URI.parse(" http://a/\u00e4").to_s
+    assert_raise(URI::WhatwgParser::ParseError) { URI.parse("http://") }
+    assert_raise(URI::WhatwgParser::ParseError) { URI.parse("http://a b/") }
+
+    assert_equal "http://example.com/abc", URI::DEFAULT_PARSER.parse("/abc", base: "http://example.com/x/y").to_s
+    assert_equal "http://example.com/x/abc", URI.join("http://example.com/x/y", "abc").to_s
+    assert_raise(URI::WhatwgParser::ParseError) { URI::WhatwgParser.new.split("/abc", base: "mailto:a@example.com") }
+  end
 end

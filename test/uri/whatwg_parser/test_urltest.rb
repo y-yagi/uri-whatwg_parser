@@ -13,8 +13,9 @@ class URI::WhatwgParser::TestURLTest < Test::Unit::TestCase
       parser = URI::WhatwgParser.new
 
       if testdata["failure"]
+        # Use the spec worker: the public parser falls back to RFC3986_PARSER for input without a scheme and a base.
         assert_raise URI::WhatwgParser::ParseError do
-          parser.split(testdata["input"], base: testdata["base"])
+          URI::WhatwgParser::Worker.new.split(testdata["input"], base: testdata["base"])
         end
       else
         ary = parser.split(testdata["input"], base: testdata["base"])
