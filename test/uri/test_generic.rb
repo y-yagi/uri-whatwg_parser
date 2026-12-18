@@ -167,4 +167,36 @@ class URI::TestGenericTest < Test::Unit::TestCase
       assert_equal("https://ruby-lang.org/foo?a=1#b", r.value)
     RUBY
   end
+
+  def test_default_parser_delegates_stdlib_parser_api
+    parser = URI::DEFAULT_PARSER
+    rfc2396 = URI::RFC2396_PARSER
+
+    assert_equal "a b/c", parser.unescape("a%20b%2Fc")
+    assert_equal rfc2396.unescape("%E3%81%82"), parser.unescape("%E3%81%82")
+    assert_equal "a%20b", parser.escape("a b")
+    assert_equal "a%2Fb", parser.escape("a/b", /\//)
+
+    assert_equal rfc2396.make_regexp, parser.make_regexp
+    assert_equal rfc2396.make_regexp(["http"]), parser.make_regexp(["http"])
+    assert_match parser.make_regexp(["http"]), "see http://example.com/a"
+    assert_no_match parser.make_regexp(["http"]), "see ftp://example.com/a"
+
+    text = "a http://example.com/x b ftp://example.org/ c"
+    assert_equal ["http://example.com/x", "ftp://example.org/"], parser.extract(text)
+    assert_equal ["ftp://example.org/"], parser.extract(text, ["ftp"])
+    yielded = []
+    parser.extract(text) { |uri| yielded << uri }
+    assert_equal ["http://example.com/x", "ftp://example.org/"], yielded
+  end
+
+  def test_component_setters_and_build_do_not_need_parser_regexp
+    uri = URI("https://a.example")
+    assert_instance_of URI::WhatwgParser, uri.parser
+    uri.host = "b.example"
+    assert_equal "https://b.example/", uri.to_s
+
+    uri = URI::HTTP.build(host: "a.example", path: "/x", query: "q=1")
+    assert_equal "http://a.example/x?q=1", uri.to_s
+  end
 end
