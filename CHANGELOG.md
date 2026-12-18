@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Fall back to `URI::RFC3986_PARSER` for input that has no scheme and no base, so `URI.parse("/abc")` returns a `URI::Generic` like the `uri` gem does
+
 ## 0.3.3
 
 * Fix parsing an IPv4 address embedded in an IPv6 address with leading zeroes and non-decimal numbers
