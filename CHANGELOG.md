@@ -2,6 +2,7 @@
 
 * Fall back to `URI::RFC3986_PARSER` for input that has no scheme and no base, so `URI.parse("/abc")` returns a `URI::Generic` like the `uri` gem does
 * Add `escape`, `unescape`, `make_regexp` and `extract` to the parser, delegating to `URI::RFC2396_PARSER`, so callers of `URI::DEFAULT_PARSER` that use them don't raise `NoMethodError`. Like `URI::RFC3986_PARSER`, they warn when `$VERBOSE` is true
+* Fix parsing a host that mixes percent-encoded UTF-8 and raw non-ASCII characters
 
 ## 0.3.3
 

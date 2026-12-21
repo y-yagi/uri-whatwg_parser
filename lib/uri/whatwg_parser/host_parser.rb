@@ -230,9 +230,9 @@ class URI::WhatwgParser
     end
 
     def percent_decode(str)
-      str.gsub(/%[0-9A-Fa-f]{2}/) do |m|
+      str.b.gsub(/%[0-9A-Fa-f]{2}/) do |m|
         m[1..2].to_i(16).chr
-      end
+      end.force_encoding(Encoding::UTF_8)
     end
 
     def ends_in_number?(domain)
