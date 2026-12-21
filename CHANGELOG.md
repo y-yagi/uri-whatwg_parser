@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Add `escape`, `unescape`, `make_regexp` and `extract` to the parser, delegating to `URI::RFC2396_PARSER`, so callers of `URI::DEFAULT_PARSER` that use them don't raise `NoMethodError`. Like `URI::RFC3986_PARSER`, they warn when `$VERBOSE` is true
+
 ## 0.3.3
 
 * Fix parsing an IPv4 address embedded in an IPv6 address with leading zeroes and non-decimal numbers
