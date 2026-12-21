@@ -169,25 +169,40 @@ class URI::TestGenericTest < Test::Unit::TestCase
   end
 
   def test_default_parser_delegates_stdlib_parser_api
-    parser = URI::DEFAULT_PARSER
-    rfc2396 = URI::RFC2396_PARSER
+    EnvUtil.suppress_warning do
+      parser = URI::DEFAULT_PARSER
+      rfc2396 = URI::RFC2396_PARSER
 
-    assert_equal "a b/c", parser.unescape("a%20b%2Fc")
-    assert_equal rfc2396.unescape("%E3%81%82"), parser.unescape("%E3%81%82")
-    assert_equal "a%20b", parser.escape("a b")
-    assert_equal "a%2Fb", parser.escape("a/b", /\//)
+      assert_equal "a b/c", parser.unescape("a%20b%2Fc")
+      assert_equal rfc2396.unescape("%E3%81%82"), parser.unescape("%E3%81%82")
+      assert_equal "a%20b", parser.escape("a b")
+      assert_equal "a%2Fb", parser.escape("a/b", /\//)
 
-    assert_equal rfc2396.make_regexp, parser.make_regexp
-    assert_equal rfc2396.make_regexp(["http"]), parser.make_regexp(["http"])
-    assert_match parser.make_regexp(["http"]), "see http://example.com/a"
-    assert_no_match parser.make_regexp(["http"]), "see ftp://example.com/a"
+      assert_equal rfc2396.make_regexp, parser.make_regexp
+      assert_equal rfc2396.make_regexp(["http"]), parser.make_regexp(["http"])
+      assert_match parser.make_regexp(["http"]), "see http://example.com/a"
+      assert_no_match parser.make_regexp(["http"]), "see ftp://example.com/a"
 
-    text = "a http://example.com/x b ftp://example.org/ c"
-    assert_equal ["http://example.com/x", "ftp://example.org/"], parser.extract(text)
-    assert_equal ["ftp://example.org/"], parser.extract(text, ["ftp"])
-    yielded = []
-    parser.extract(text) { |uri| yielded << uri }
-    assert_equal ["http://example.com/x", "ftp://example.org/"], yielded
+      text = "a http://example.com/x b ftp://example.org/ c"
+      assert_equal ["http://example.com/x", "ftp://example.org/"], parser.extract(text)
+      assert_equal ["ftp://example.org/"], parser.extract(text, ["ftp"])
+      yielded = []
+      parser.extract(text) { |uri| yielded << uri }
+      assert_equal ["http://example.com/x", "ftp://example.org/"], yielded
+    end
+  end
+
+  def test_stdlib_parser_api_warns_when_verbose
+    calls = { escape: "a b", unescape: "a%20b", make_regexp: ["http"], extract: "http://example.com/" }
+
+    calls.each do |name, arg|
+      message = "URI::WhatwgParser##{name} is obsolete. Use URI::RFC2396_PARSER.#{name} explicitly."
+      # The location prefix pins `uplevel`: the warning points at the caller.
+      assert_warning(/\A#{Regexp.escape(__FILE__)}:\d+: warning: #{Regexp.escape(message)}\n\z/) do
+        URI::DEFAULT_PARSER.public_send(name, arg)
+      end
+      assert_warn("") { URI::DEFAULT_PARSER.public_send(name, arg) }
+    end
   end
 
   def test_component_setters_and_build_do_not_need_parser_regexp

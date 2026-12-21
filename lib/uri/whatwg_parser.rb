@@ -672,21 +672,25 @@ module URI
     end
 
     # The URL Standard doesn't define these. They are kept for callers of
-    # URI::DEFAULT_PARSER that use the `uri` gem API, and behave exactly as
-    # URI::RFC2396_PARSER (which is what the `uri` gem uses for them too).
+    # URI::DEFAULT_PARSER that use the `uri` gem API. Like URI::RFC3986_PARSER,
+    # they delegate to URI::RFC2396_PARSER and warn when $VERBOSE is true.
     def escape(...) # :nodoc:
+      warn "URI::WhatwgParser#escape is obsolete. Use URI::RFC2396_PARSER.escape explicitly.", uplevel: 1 if $VERBOSE
       RFC2396_PARSER.escape(...)
     end
 
     def unescape(...) # :nodoc:
+      warn "URI::WhatwgParser#unescape is obsolete. Use URI::RFC2396_PARSER.unescape explicitly.", uplevel: 1 if $VERBOSE
       RFC2396_PARSER.unescape(...)
     end
 
     def make_regexp(...) # :nodoc:
+      warn "URI::WhatwgParser#make_regexp is obsolete. Use URI::RFC2396_PARSER.make_regexp explicitly.", uplevel: 1 if $VERBOSE
       RFC2396_PARSER.make_regexp(...)
     end
 
     def extract(...) # :nodoc:
+      warn "URI::WhatwgParser#extract is obsolete. Use URI::RFC2396_PARSER.extract explicitly.", uplevel: 1 if $VERBOSE
       RFC2396_PARSER.extract(...)
     end
 
