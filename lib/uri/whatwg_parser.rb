@@ -36,6 +36,9 @@ module URI
     ASCII_ALPHA_UPPERCASE = Set.new(("A".."Z").to_a).freeze
     ASCII_DIGIT = Set.new(("0".."9").to_a).freeze
 
+    SCHEME_PREFIX = /\A[a-zA-Z][a-zA-Z0-9+\-.]*:/
+    LEADING_C0_CONTROL_OR_SPACE = /\A[\x00-\x20]+/
+
     class Worker # :nodoc:
       include ParserHelper
 
@@ -644,6 +647,8 @@ module URI
     end
 
     def parse(input, base: nil, url: nil, state_override: nil) # :nodoc:
+      return RFC3986_PARSER.parse(input) if relative_without_base?(input, base, url, state_override)
+
       parts = self.split(input, base: base, url: url, state_override: state_override)
       raw_path = worker.path
       uri = URI.for(*parts, self)
@@ -652,6 +657,8 @@ module URI
     end
 
     def split(input, base: nil, url: nil, state_override: nil) # :nodoc:
+      return RFC3986_PARSER.split(input) if relative_without_base?(input, base, url, state_override)
+
       worker.split(input, base: base, url: url, state_override: state_override)
     end
 
@@ -695,6 +702,18 @@ module URI
     end
 
     private
+
+    # The URL Standard has no relative URLs without a base, but callers of
+    # URI.parse (e.g. "/abc") rely on the `uri` gem accepting them. Input with
+    # no scheme and no base is therefore left to RFC3986_PARSER. Everything
+    # else, including `url:` and `state_override:` (setters), follows the standard.
+    def relative_without_base?(input, base, url, state_override)
+      return false if base || url || state_override || !input.is_a?(String)
+      return false unless input.valid_encoding?
+      return false if input.match?(SCHEME_PREFIX)
+
+      !input.delete("\t\n\r").sub(LEADING_C0_CONTROL_OR_SPACE, "").match?(SCHEME_PREFIX)
+    end
 
     def convert_to_uri(uri)
       if uri.is_a?(URI::Generic)
