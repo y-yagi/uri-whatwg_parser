@@ -20,6 +20,23 @@ URI.parse("http://日本語.jp")
 # => #<URI::HTTP http://xn--wgv71a119e.jp>
 ```
 
+### Relative references
+
+The URL Standard can't parse input that has neither a scheme nor a base URL, such as `"/abc"`, `"?q=1"`, `"//host/path"` or `""`. This gem parses such input with `URI::RFC3986_PARSER`, so the result is the same as the `uri` gem.
+
+```ruby
+URI.parse("/abc")
+# => #<URI::Generic /abc>
+```
+
+This means that, for such input:
+
+- Invalid input raises `URI::InvalidURIError`, not `URI::WhatwgParser::ParseError`. To rescue both, use `URI::Error`.
+- Non-ASCII characters and leading or trailing spaces are not accepted. `URI.parse("/ä")` raises an error, while `URI.parse("http://example.com/ä")` doesn't.
+- Setters and `merge` on the returned object behave the same as in the `uri` gem.
+
+Input with a scheme, and relative input resolved against a base URL (e.g. `URI.join("http://example.com", "/ä")`), is parsed according to the URL Standard.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
