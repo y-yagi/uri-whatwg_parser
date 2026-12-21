@@ -1,7 +1,7 @@
 # URI::WhatwgParser
 Ruby implementation of the [WHATWG URL Living Standard](https://url.spec.whatwg.org/).
 
-The latest revision that this package implements of the standard is [10 September 2026](https://url.spec.whatwg.org/commit-snapshots/8e14777cfa145b08a9fb735fe580ec0c366564c3/)
+The latest revision that this package implements of the standard is [8 December 2026](https://url.spec.whatwg.org/commit-snapshots/a08ef586d5425254f5555838ab91ef80445b5843/)
 
 ## Installation
 
