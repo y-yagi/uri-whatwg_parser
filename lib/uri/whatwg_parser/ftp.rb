@@ -10,7 +10,8 @@ module URI
       # the parsed one. URI::FTP keeps ";type=" in `typecode`, not in the path.
       def set_raw_path(v) # :nodoc:
         super
-        @path = "/#{v.join("/")}".partition(URI::FTP::TYPECODE_PREFIX).first
+        @path, separator, typecode = "/#{v.join("/")}".partition(URI::FTP::TYPECODE_PREFIX)
+        set_typecode(typecode) unless separator.empty?
       end
     end
   end
