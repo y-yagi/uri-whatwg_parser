@@ -253,4 +253,38 @@ class URI::TestGenericTest < Test::Unit::TestCase
     uri = URI::HTTP.build(host: "a.example", path: "/x", query: "q=1")
     assert_equal "http://a.example/x?q=1", uri.to_s
   end
+
+  def test_ftp_keeps_path_as_is
+    [
+      "ftp://a/",
+      "ftp://a/b",
+      "ftp://a//",
+      "ftp://a//b",
+      "ftp://a///b",
+      "ftp://a/%2Fb",
+      "ftp://a/%2F/b",
+      "ftp://a//b;type=i",
+      "ftp://a/%2Fb;type=i",
+      "ftp://a//b;type=i?q#f",
+    ].each do |url|
+      assert_equal url, URI.parse(url).to_s
+    end
+
+    assert_equal "ftp://a//#", URI.parse("ftp://a:21/\\.\\#").to_s
+    assert_equal "ftp://a//c", URI.join("ftp://a//b", "c").to_s
+    assert_equal "ftp://a//c", URI.join("ftp://a/b", ".//c").to_s
+  end
+
+  def test_ftp_path_and_typecode
+    { "ftp://a/b;type=i" => "b", "ftp://a//b;type=i" => "/b", "ftp://a/%2Fb;type=i" => "/b" }.each do |url, path|
+      uri = URI.parse(url)
+      assert_equal path, uri.path
+      assert_equal "i", uri.typecode
+
+      uri.typecode = "a"
+      assert_equal url.sub("type=i", "type=a"), uri.to_s
+    end
+
+    assert_equal "ftp://a/%2Fb;type=i", URI::FTP.build(host: "a", path: "/b", typecode: "i").to_s
+  end
 end
