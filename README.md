@@ -20,6 +20,22 @@ URI.parse("http://日本語.jp")
 # => #<URI::HTTP http://xn--wgv71a119e.jp>
 ```
 
+### Using the parser without the global install
+
+`require "uri/whatwg_parser"` replaces `URI::DEFAULT_PARSER`, so every library that calls `URI.parse` follows the URL Standard. That can break libraries that rely on the `uri` gem's more lenient parsing. For example, `URI.parse("https://:443")` (an `Alt-Svc` origin) raises, because the Standard rejects an empty host for special schemes.
+
+To load the parser without changing `URI.parse`, require `uri/whatwg_parser/core` and call the parser explicitly:
+
+```ruby
+require "uri/whatwg_parser/core"
+
+URI.parse("https://:443")
+# => #<URI::HTTPS https://:443>  (uri gem behavior, unchanged)
+
+URI::WHATWG_PARSER.parse("http://日本語.jp")
+# => #<URI::HTTP http://xn--wgv71a119e.jp/>
+```
+
 ### Relative references
 
 The URL Standard can't parse input that has neither a scheme nor a base URL, such as `"/abc"`, `"?q=1"`, `"//host/path"` or `""`. This gem parses such input with `URI::RFC3986_PARSER`, so the result is the same as the `uri` gem.

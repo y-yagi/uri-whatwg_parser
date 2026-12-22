@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Add `uri/whatwg_parser/core`, which defines `URI::WHATWG_PARSER` without replacing `URI::DEFAULT_PARSER`, so `URI.parse` keeps the `uri` gem behavior
+
 ## 0.4.0
 
 * Support Ractor
