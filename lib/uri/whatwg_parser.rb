@@ -736,7 +736,3 @@ module URI
   WHATWG_PARSER = URI::WhatwgParser.new
   Ractor.make_shareable(WHATWG_PARSER) if defined?(Ractor)
 end
-
-URI.send(:remove_const, :DEFAULT_PARSER) if defined?(URI::DEFAULT_PARSER)
-URI::DEFAULT_PARSER = URI::WHATWG_PARSER
-URI.parser = URI::DEFAULT_PARSER
