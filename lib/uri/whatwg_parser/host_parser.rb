@@ -30,7 +30,7 @@ class URI::WhatwgParser
       end
 
       ascii_domain
-    rescue URI::IDNA::Error, Encoding::CompatibilityError, ArgumentError => _e
+    rescue URI::IDNA::Error, Encoding::CompatibilityError, ArgumentError, RangeError => _e
       raise ParseError, "invalid host value"
     end
 
@@ -292,21 +292,12 @@ class URI::WhatwgParser
     end
 
     def domain_to_ascii(domain)
-      # If domain is already ASCII-only, lowercase, and doesn't contain punycode prefix
-      # we can skip IDNA processing
-      if domain.ascii_only? && domain == domain.downcase && !domain.include?("xn--")
-        raise ParseError, "including invalid value in host" if include_forbidden_domain_code_point?(domain)
-        raise ParseError, "host can't be empty" if domain.empty?
-        return domain
-      end
-
-      begin
-        ascii_domain = URI::IDNA.whatwg_to_ascii(domain.force_encoding(Encoding::UTF_8), be_strict: false)
-      rescue URI::IDNA::Error, Encoding::CompatibilityError, ArgumentError
-        raise ParseError, "invalid host value" unless domain.ascii_only?
-
-        ascii_domain = domain.downcase
-      end
+      ascii_domain =
+        if domain.ascii_only?
+          domain.downcase
+        else
+          URI::IDNA.whatwg_to_ascii(domain, be_strict: false)
+        end
 
       raise ParseError, "including invalid value in host" if include_forbidden_domain_code_point?(ascii_domain)
       raise ParseError, "host can't be empty" if ascii_domain.empty?
