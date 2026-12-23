@@ -11,18 +11,37 @@ gem install uri-whatwg_parser
 
 ## Usage
 
-This gem is compatible with [`uri`](https://github.com/ruby/uri) gem and automatically switches parser's behavior. So users don't need to set up.
+This gem is compatible with [`uri`](https://github.com/ruby/uri) gem. `require "uri/whatwg_parser"` defines `URI::WHATWG_PARSER` and doesn't change the behavior of `URI.parse`.
 
 ```ruby
 require "uri/whatwg_parser"
 
-URI.parse("http://日本語.jp")
-# => #<URI::HTTP http://xn--wgv71a119e.jp>
+URI::WHATWG_PARSER.parse("http://日本語.jp")
+# => #<URI::HTTP http://xn--wgv71a119e.jp/>
 ```
+
+### Replacing the default parser
+
+To make `URI.parse`, `URI.join` and so on follow the URL Standard, require `uri/whatwg_parser/default`. It replaces `URI::DEFAULT_PARSER` with `URI::WHATWG_PARSER`.
+
+```ruby
+require "uri/whatwg_parser/default"
+
+URI.parse("http://日本語.jp")
+# => #<URI::HTTP http://xn--wgv71a119e.jp/>
+```
+
+With Bundler:
+
+```ruby
+gem "uri-whatwg_parser", require: "uri/whatwg_parser/default"
+```
+
+This affects every library in the process that uses `URI.parse`. Libraries that rely on the `uri` gem's behavior may break. For example, `URI.parse("https://:443")` raises an error, because the URL Standard doesn't allow an empty host in `https` URLs.
 
 ### Relative references
 
-The URL Standard can't parse input that has neither a scheme nor a base URL, such as `"/abc"`, `"?q=1"`, `"//host/path"` or `""`. This gem parses such input with `URI::RFC3986_PARSER`, so the result is the same as the `uri` gem.
+The URL Standard can't parse input that has neither a scheme nor a base URL, such as `"/abc"`, `"?q=1"`, `"//host/path"` or `""`. This gem parses such input with `URI::RFC3986_PARSER`, so the result is the same as the `uri` gem. The examples below assume that `uri/whatwg_parser/default` is loaded.
 
 ```ruby
 URI.parse("/abc")

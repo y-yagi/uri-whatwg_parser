@@ -1,7 +1,9 @@
 ## Unreleased
 
+* **Breaking:** `require "uri/whatwg_parser"` no longer replaces `URI::DEFAULT_PARSER`, so `URI.parse` keeps the `uri` gem behavior. To replace it as before, require `uri/whatwg_parser/default`. In a Gemfile, use `gem "uri-whatwg_parser", require: "uri/whatwg_parser/default"`
 * Fix `URI::FTP#to_s` to keep a path that starts with `//` instead of changing it to `/%2F`
 * Fix `URI::FTP#path=` to follow the URL Standard. `uri.path = "/x"` now sets `/x`, not `/%2Fx`
+* Fix URIs created with `URI::RFC2396_PARSER` to keep that parser instead of switching to `URI::RFC3986_PARSER`
 
 ## 0.4.0
 
