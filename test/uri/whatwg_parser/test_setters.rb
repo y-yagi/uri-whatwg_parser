@@ -89,6 +89,33 @@ class URI::WhatwgParser::TestSetters < Test::Unit::TestCase
     end
   end
 
+  def test_set_ftp_path
+    {
+      "x" => "ftp://a/x",
+      "/x" => "ftp://a/x",
+      "//x" => "ftp://a//x",
+      "/%2Fx" => "ftp://a/%2Fx",
+      "x/../y z" => "ftp://a/y%20z",
+      "" => "ftp://a/",
+    }.each do |new_value, href|
+      uri = @parser.parse("ftp://a/b")
+      uri.path = new_value
+      assert_equal href, uri.to_s, "new_value=#{new_value}"
+    end
+  end
+
+  def test_set_ftp_path_with_typecode
+    uri = @parser.parse("ftp://a/b;type=i")
+    uri.path = "/x"
+    assert_equal "ftp://a/x;type=i", uri.to_s
+    assert_equal "i", uri.typecode
+
+    uri.path = "/y;type=a"
+    assert_equal "ftp://a/y;type=a", uri.to_s
+    assert_equal "y", uri.path
+    assert_equal "a", uri.typecode
+  end
+
   def test_set_query
     SETTERS_TESTS_DATA["search"].each do |data|
       uri = @parser.parse(data["href"])

@@ -1,6 +1,7 @@
 ## Unreleased
 
 * Fix `URI::FTP#to_s` to keep a path that starts with `//` instead of changing it to `/%2F`
+* Fix `URI::FTP#path=` to follow the URL Standard. `uri.path = "/x"` now sets `/x`, not `/%2Fx`
 
 ## 0.4.0
 
