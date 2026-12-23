@@ -7,6 +7,7 @@ require_relative "whatwg_parser/version"
 require_relative "whatwg_parser/parser_helper"
 require_relative "whatwg_parser/host_parser"
 require_relative "whatwg_parser/generic"
+require_relative "whatwg_parser/ftp"
 
 module URI
   class WhatwgParser

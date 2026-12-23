@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Fix `URI::FTP#to_s` to keep a path that starts with `//` instead of changing it to `/%2F`
+
 ## 0.4.0
 
 * Support Ractor
