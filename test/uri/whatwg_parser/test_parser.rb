@@ -45,4 +45,51 @@ class URI::WhatwgParser::TestParserTest < Test::Unit::TestCase
       assert_raise(URI::WhatwgParser::ParseError) { parser.parse(url) }
     end
   end
+
+  def test_ascii_domain_is_only_lowercased
+    {
+      "http://xn--!/" => "http://xn--!/",
+      "http://XN--LS8H=/" => "http://xn--ls8h=/",
+    }.each do |input, href|
+      assert_equal href, URI::WhatwgParser.new.parse(input).to_s
+    end
+  end
+
+  def test_invalid_punycode_raises_parse_error
+    ["http://xn--%</", "http://\u00e9.xn--!/"].each do |input|
+      assert_raise(URI::WhatwgParser::ParseError, input) { URI::WhatwgParser.new.parse(input) }
+    end
+  end
+
+  def test_opaque_path
+    base = "data:text/plain,a b"
+    assert_equal "data:text/plain,a b%20?q", URI::WhatwgParser.new.parse("#{base} ?q").to_s
+    assert_equal "#{base}#f", URI::WhatwgParser.new.join(base, "#f").to_s
+  end
+
+  def test_mailto_headers
+    {
+      "mailto:a@example.com?subject=hi&cc=b@example.com" => [["subject", "hi"], ["cc", "b@example.com"]],
+      "mailto:a@example.com?subject=hi#f" => [["subject", "hi"]],
+      "mailto:?to=a@example.com" => [["to", "a@example.com"]],
+      "mailto:a@example.com" => [],
+    }.each do |input, headers|
+      uri = URI::WhatwgParser.new.parse(input)
+      assert_equal input, uri.to_s
+      assert_equal headers, uri.headers
+    end
+
+    uri = URI::WhatwgParser.new.parse("mailto:a@example.com?subject=hi")
+    uri.query = "subject=yo"
+    assert_equal "mailto:a@example.com?subject=yo", uri.to_s
+    assert_equal [["subject", "yo"]], uri.headers
+
+    uri.headers = "cc=b@example.com"
+    assert_equal "mailto:a@example.com?cc=b@example.com", uri.to_s
+    assert_equal "cc=b@example.com", uri.query
+
+    uri.query = nil
+    assert_equal "mailto:a@example.com", uri.to_s
+    assert_empty uri.headers
+  end
 end

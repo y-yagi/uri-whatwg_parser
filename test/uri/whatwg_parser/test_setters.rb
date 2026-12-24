@@ -145,6 +145,51 @@ class URI::WhatwgParser::TestSetters < Test::Unit::TestCase
     assert_equal "pass", uri.password
   end
 
+  def test_set_userinfo_to_empty
+    uri = @parser.parse("https://user:pass@example.com/")
+    uri.userinfo = ""
+    assert_equal "https://example.com/", uri.to_s
+
+    uri = @parser.parse("https://user:pass@example.com/")
+    uri.userinfo = "a"
+    assert_equal "https://a@example.com/", uri.to_s
+  end
+
+  def test_set_password_href
+    [
+      ["http://h/", "p", "http://:p@h/"],
+      ["http://u@h/", "p", "http://u:p@h/"],
+      ["http://u:p@h/", "", "http://u@h/"],
+      ["http://:p@h/", "", "http://h/"],
+      ["http://h/", "", "http://h/"],
+    ].each do |href, new_value, expected|
+      uri = @parser.parse(href)
+      uri.password = new_value
+      assert_equal expected, uri.to_s, "href=#{href}, new_value=#{new_value}"
+    end
+  end
+
+  def test_set_password_after_changing_file_scheme
+    uri = @parser.parse("file://h/x")
+    uri.scheme = "https"
+    uri.password = "p"
+    assert_equal "https://h/x", uri.to_s
+  end
+
+  def test_set_scheme_changes_default_port
+    uri = @parser.parse("http://h/")
+    uri.scheme = "https"
+    assert_equal 443, uri.port
+    assert_equal "https://h/", uri.to_s
+
+    uri.port = 80
+    assert_equal "https://h:80/", uri.to_s
+
+    uri.scheme = "http"
+    assert_equal 80, uri.port
+    assert_equal "http://h/", uri.to_s
+  end
+
   def test_set_opaque
     uri = @parser.parse("mailto:user@example.com")
     assert_equal "user@example.com", uri.opaque
