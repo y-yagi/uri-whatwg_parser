@@ -3,6 +3,9 @@ require "uri/generic"
 module URI
   class WhatwgParser
     module Generic
+      IPV6_ADDRESS_WITHOUT_BRACKETS = /\A[\h.]*:[\h:.]*\z/
+      private_constant :IPV6_ADDRESS_WITHOUT_BRACKETS
+
       def initialize(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = DEFAULT_PARSER, arg_check = false)
         @parsed_by_whatwg_parser = parser.is_a?(URI::WhatwgParser)
         unless parser.is_a?(URI::WhatwgParser)
@@ -99,6 +102,19 @@ module URI
         set_port(parse_result[3])
       end
 
+      def hostname=(v)
+        return super unless @parsed_by_whatwg_parser
+        return if v.nil?
+
+        raise InvalidURIError, "cannot set host with opaque" if @opaque
+
+        v = v.to_s
+        v = "[#{v}]" if IPV6_ADDRESS_WITHOUT_BRACKETS.match?(v)
+
+        parse_result = parser.split(v, url: self, state_override: :hostname_state)
+        set_host(parse_result[2])
+      end
+
       def port=(v)
         return super unless @parsed_by_whatwg_parser
         return if v.nil?
@@ -126,7 +142,7 @@ module URI
 
         parse_result = parser.split(v.to_s, url: self, state_override: :path_start_state)
         raw_path = parser.path
-        set_path(parse_result[5])
+        set_path(parse_result[5] || "")
         # This must be last, because URI::FTP#set_path changes a leading "/" to "%2F".
         set_raw_path(raw_path)
       end

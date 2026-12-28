@@ -70,6 +70,56 @@ class URI::WhatwgParser::TestSetters < Test::Unit::TestCase
     end
   end
 
+  def test_set_hostname
+    SETTERS_TESTS_DATA["hostname"].each do |data|
+      uri = @parser.parse(data["href"])
+      (uri.hostname = data["new_value"]) rescue nil
+
+      message = "href=#{data["href"]}, new_value=#{data["new_value"]}"
+      assert_equal data["expected"]["href"], uri.to_s, message if data["expected"]["href"]
+      assert_equal data["expected"]["hostname"], uri.host.to_s, message if data["expected"]["hostname"]
+    end
+  end
+
+  def test_set_hostname_with_colon
+    [
+      ["http://a/", "b/x:y", "http://b/"],
+      ["http://a/", "[::1]/x", "http://[::1]/"],
+      ["http://a:81/", "b?:", "http://b:81/"],
+    ].each do |href, new_value, expected|
+      uri = @parser.parse(href)
+      uri.hostname = new_value
+      assert_equal expected, uri.to_s, "href=#{href}, new_value=#{new_value}"
+    end
+
+    [
+      ["http://a/", "b:80"],
+      ["http://a/", "b:"],
+      ["foo://a", "[::1]:80]"],
+    ].each do |href, new_value|
+      uri = @parser.parse(href)
+      assert_raise(URI::WhatwgParser::ParseError) { uri.hostname = new_value }
+      assert_equal href, uri.to_s, "href=#{href}, new_value=#{new_value}"
+    end
+  end
+
+  # The URL Standard rejects this, but `URI::Generic#hostname=` supports it.
+  def test_set_hostname_to_ipv6_address_without_brackets
+    uri = @parser.parse("http://a:81/")
+    uri.hostname = "::1"
+    assert_equal "http://[::1]:81/", uri.to_s
+    assert_equal "::1", uri.hostname
+
+    uri.hostname = "::ffff:1.2.3.4"
+    assert_equal "http://[::ffff:102:304]:81/", uri.to_s
+  end
+
+  def test_set_hostname_with_opaque
+    uri = @parser.parse("mailto:user@example.com")
+    assert_raise(URI::InvalidURIError) { uri.hostname = "a" }
+    assert_equal "mailto:user@example.com", uri.to_s
+  end
+
   def test_set_port
     SETTERS_TESTS_DATA["port"].each do |data|
       uri = @parser.parse(data["href"])
@@ -87,6 +137,16 @@ class URI::WhatwgParser::TestSetters < Test::Unit::TestCase
       assert_equal data["expected"]["href"], uri.to_s, "href=#{data["expected"]["href"]}, new_value=#{data["new_value"]}"
       assert_equal data["expected"]["pathname"], uri.path.to_s + uri.opaque.to_s
     end
+  end
+
+  def test_set_path_to_empty
+    uri = @parser.parse("foo://h/x")
+    uri.path = ""
+    assert_equal "", uri.path
+    assert_equal "foo://h", uri.to_s
+
+    uri.path = "/y"
+    assert_equal "foo://h/y", uri.to_s
   end
 
   def test_set_ftp_path
