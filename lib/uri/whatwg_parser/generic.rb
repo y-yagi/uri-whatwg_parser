@@ -3,6 +3,9 @@ require "uri/generic"
 module URI
   class WhatwgParser
     module Generic
+      IPV6_ADDRESS_WITHOUT_BRACKETS = /\A[\h.]*:[\h:.]*\z/
+      private_constant :IPV6_ADDRESS_WITHOUT_BRACKETS
+
       def initialize(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = DEFAULT_PARSER, arg_check = false)
         @parsed_by_whatwg_parser = parser.is_a?(URI::WhatwgParser)
         unless parser.is_a?(URI::WhatwgParser)
@@ -97,6 +100,19 @@ module URI
         parse_result = parser.split(v.to_s, url: self, state_override: :host_state)
         set_host(parse_result[2])
         set_port(parse_result[3])
+      end
+
+      def hostname=(v)
+        return super unless @parsed_by_whatwg_parser
+        return if v.nil?
+
+        raise InvalidURIError, "cannot set host with opaque" if @opaque
+
+        v = v.to_s
+        v = "[#{v}]" if IPV6_ADDRESS_WITHOUT_BRACKETS.match?(v)
+
+        parse_result = parser.split(v, url: self, state_override: :hostname_state)
+        set_host(parse_result[2])
       end
 
       def port=(v)

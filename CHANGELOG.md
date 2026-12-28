@@ -1,6 +1,8 @@
 ## Unreleased
 
 * Fix deviations from the URL Standard in hosts, `mailto:` and setters
+* Fix `hostname=` to follow the URL Standard for a value that contains `:`. An IPv6 address without brackets is still accepted
+* Fix `path=` to set `""` instead of `nil` when an empty path is given to a URL with a non-special scheme
 
 ## 0.5.0
 

@@ -129,6 +129,7 @@ module URI
         when :special_authority_ignore_slashes_state then special_authority_ignore_slashes_state(c)
         when :authority_state                        then authority_state(c)
         when :host_state                             then host_state(c)
+        when :hostname_state                         then hostname_state(c)
         when :port_state                             then port_state(c)
         when :file_state                             then file_state(c)
         when :file_slash_state                       then file_slash_state(c)
@@ -383,6 +384,8 @@ module URI
           @buffer << c
         end
       end
+
+      alias hostname_state host_state
 
       def port_state(c)
         if ASCII_DIGIT.include?(c)
