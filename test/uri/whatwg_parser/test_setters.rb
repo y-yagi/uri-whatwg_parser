@@ -233,7 +233,54 @@ class URI::WhatwgParser::TestSetters < Test::Unit::TestCase
     uri = @parser.parse("file://h/x")
     uri.scheme = "https"
     uri.password = "p"
+    assert_equal "https://:p@h/x", uri.to_s
+  end
+
+  def test_set_user_and_userinfo_after_changing_file_scheme
+    uri = @parser.parse("file://h/x")
+    uri.scheme = "https"
+    uri.user = "u"
+    assert_equal "https://u@h/x", uri.to_s
+
+    uri.userinfo = "a:b"
+    assert_equal "https://a:b@h/x", uri.to_s
+  end
+
+  def test_set_port_after_changing_file_scheme
+    uri = @parser.parse("file://h/x")
+    uri.scheme = "https"
+    assert_equal 443, uri.port
     assert_equal "https://h/x", uri.to_s
+
+    uri.port = 8080
+    assert_equal 8080, uri.port
+    assert_equal "https://h:8080/x", uri.to_s
+
+    uri.host = "a"
+    assert_equal "https://a:8080/x", uri.to_s
+
+    uri.scheme = "file"
+    assert_equal "https://a:8080/x", uri.to_s
+  end
+
+  def test_set_host_after_changing_file_scheme
+    uri = @parser.parse("file://h/x")
+    uri.scheme = "https"
+    uri.host = "localhost:81"
+    assert_equal "https://localhost:81/x", uri.to_s
+
+    uri.hostname = "a"
+    uri.hostname = "localhost"
+    assert_equal "https://localhost:81/x", uri.to_s
+  end
+
+  def test_setters_with_file_scheme
+    uri = @parser.parse("file://h/x")
+    assert_raise(URI::InvalidURIError) { uri.user = "u" }
+    assert_raise(URI::InvalidURIError) { uri.password = "p" }
+    assert_raise(URI::InvalidURIError) { uri.port = 80 }
+    uri.host = "localhost"
+    assert_equal "file:///x", uri.to_s
   end
 
   def test_set_scheme_changes_default_port
