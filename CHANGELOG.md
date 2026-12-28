@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Fix deviations from the URL Standard in hosts, `mailto:` and setters
+
 ## 0.5.0
 
 * **Breaking:** `require "uri/whatwg_parser"` no longer replaces `URI::DEFAULT_PARSER`, so `URI.parse` keeps the `uri` gem behavior. To replace it as before, require `uri/whatwg_parser/default`. In a Gemfile, use `gem "uri-whatwg_parser", require: "uri/whatwg_parser/default"`

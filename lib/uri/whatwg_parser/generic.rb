@@ -37,6 +37,12 @@ module URI
         self.set_port(self.default_port) if self.default_port && !@port
       end
 
+      def default_port
+        return super unless @parsed_by_whatwg_parser
+
+        URI::WhatwgParser::SPECIAL_SCHEME.fetch(@scheme) { super }
+      end
+
       def merge(oth)
         return super unless @parsed_by_whatwg_parser
 
@@ -49,8 +55,9 @@ module URI
         return if v.nil? || v.empty?
 
         parse_result = parser.split("#{v}:", url: self, state_override: :scheme_start_state)
+        port = parse_result[3] unless parse_result[3] == default_port
         set_scheme(parse_result[0])
-        set_port(parse_result[3])
+        set_port(port || default_port)
       end
 
       def user=(v)
@@ -70,7 +77,13 @@ module URI
         if host.nil? || host.empty? || scheme == "file"
           raise InvalidURIError, "cannot set password when host is nil or file scheme"
         end
-        set_password(parser.utf8_percent_encode_string(v, URI::WhatwgParser::USERINFO_PERCENT_ENCODE_SET))
+        if v.empty?
+          set_password(nil)
+          set_user(nil) if user&.empty?
+        else
+          password = parser.utf8_percent_encode_string(v, URI::WhatwgParser::USERINFO_PERCENT_ENCODE_SET)
+          set_userinfo("#{user}:#{password}")
+        end
       end
 
       def host=(v)
@@ -151,8 +164,12 @@ module URI
       def userinfo=(userinfo)
         return super unless @parsed_by_whatwg_parser
 
+        return if userinfo.nil?
+
         user, password = split_userinfo(userinfo)
-        self.user = user
+        # NOTE: `set_user` keeps the old password in `uri` gem before 1.0.4.
+        set_password(nil)
+        self.user = user.to_s
         self.password = password
       end
 

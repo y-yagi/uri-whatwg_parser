@@ -8,6 +8,7 @@ require_relative "whatwg_parser/parser_helper"
 require_relative "whatwg_parser/host_parser"
 require_relative "whatwg_parser/generic"
 require_relative "whatwg_parser/ftp"
+require_relative "whatwg_parser/mailto"
 
 module URI
   class WhatwgParser
@@ -550,12 +551,12 @@ module URI
         elsif c == " "
           first_of_rest = @input_chars[@pos + 1]
           if first_of_rest == "?" || first_of_rest == "#"
-            @path += "%20"
+            @path << "%20"
           else
-            @path += " "
+            @path << " "
           end
         elsif !c.nil?
-          @path += utf8_percent_encode(c, C0_CONTROL_PERCENT_ENCODE_SET)
+          @path << utf8_percent_encode(c, C0_CONTROL_PERCENT_ENCODE_SET)
         end
       end
 
