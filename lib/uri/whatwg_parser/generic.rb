@@ -142,7 +142,7 @@ module URI
 
         parse_result = parser.split(v.to_s, url: self, state_override: :path_start_state)
         raw_path = parser.path
-        set_path(parse_result[5])
+        set_path(parse_result[5] || "")
         # This must be last, because URI::FTP#set_path changes a leading "/" to "%2F".
         set_raw_path(raw_path)
       end

@@ -139,6 +139,16 @@ class URI::WhatwgParser::TestSetters < Test::Unit::TestCase
     end
   end
 
+  def test_set_path_to_empty
+    uri = @parser.parse("foo://h/x")
+    uri.path = ""
+    assert_equal "", uri.path
+    assert_equal "foo://h", uri.to_s
+
+    uri.path = "/y"
+    assert_equal "foo://h/y", uri.to_s
+  end
+
   def test_set_ftp_path
     {
       "x" => "ftp://a/x",
